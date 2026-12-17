@@ -1,5 +1,7 @@
 # .PLST (opensrc-plst) V1
 
+### **[Launch .PLST Studio Live ->](https://krisjion.github.io/opensrc-plst/)**
+
 An open-source, decentralized playlist format and client-side studio built by Krisjion Legree (koolkj).
 .plst lets producers, artists, and music lovers bundle local audio files (.mp3, .wav, .m4a) into a single, self-contained .plst.html file that plays offline anywhere—no servers, no cloud accounts, no subscriptions, and no app installs required.
 
