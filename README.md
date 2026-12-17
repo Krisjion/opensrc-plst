@@ -5,7 +5,7 @@ An open-source, decentralized playlist format and client-side studio built by Kr
 
 ## Why .plst?
 
-**...** Sending music around shouldn't require uploading to a server, dealing with expiring links, or forcing people to unzip folders of loose files.
+Sending music around shouldn't require uploading to a server, dealing with expiring links, or forcing people to unzip folders of loose files.
 • 100% Self-Contained: Audio tracks, metadata, cover art, and the player engine live inside one portable file.
 • Zero-Server Web Studio: Runs entirely inside your browser using the local FileReader API—your audio files never leave your device.
 • Offline & Cross-Platform: AirDrop, text, or email a .plst.html file and play it immediately on Mac, PC, iPhone, or Android with zero Wi-Fi.
