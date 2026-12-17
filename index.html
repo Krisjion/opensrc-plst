@@ -152,131 +152,132 @@
   <button id="buildBtn" disabled>Generate &amp; Download .PLST</button>
   <div class="foot">100% Client-Side • Zero Uploads • Files Never Leave Your Device</div>
 
-  <div style="text-align:center">
-    <a class="tag-btn" href="about-koolkj.pdf" target="_blank" rel="noopener" style="text-decoration:none">produced by koolkj</a>
+  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+    <a class="tag-btn" href="koolkj_plst_mix.plst.html" target="_blank" rel="noopener">listen: koolkj_plst_mix (.plst)</a>
+    <a class="tag-btn" href="about-koolkj.pdf" target="_blank" rel="noopener">produced by koolkj</a>
   </div>
 
   <script>
-  var files = [];
-  var picker = document.getElementById('picker');
-  var dropZone = document.getElementById('dropZone');
-  var queueList = document.getElementById('queueList');
-  var buildBtn = document.getElementById('buildBtn');
+    var files = [];
+    var picker = document.getElementById('picker');
+    var dropZone = document.getElementById('dropZone');
+    var queueList = document.getElementById('queueList');
+    var buildBtn = document.getElementById('buildBtn');
 
-  dropZone.onclick = function() { picker.click(); };
-  dropZone.ondragover = function(e) { e.preventDefault(); dropZone.classList.add('over'); };
-  dropZone.ondragleave = function() { dropZone.classList.remove('over'); };
-  dropZone.ondrop = function(e) {
-    e.preventDefault();
-    dropZone.classList.remove('over');
-    addFiles(e.dataTransfer.files);
-  };
-  picker.onchange = function() { addFiles(picker.files); picker.value = ''; };
+    dropZone.onclick = function() { picker.click(); };
+    dropZone.ondragover = function(e) { e.preventDefault(); dropZone.classList.add('over'); };
+    dropZone.ondragleave = function() { dropZone.classList.remove('over'); };
+    dropZone.ondrop = function(e) {
+      e.preventDefault();
+      dropZone.classList.remove('over');
+      addFiles(e.dataTransfer.files);
+    };
+    picker.onchange = function() { addFiles(picker.files); picker.value = ''; };
 
-  function addFiles(list) {
-    for (var i = 0; i != list.length; i++) {
-      if (list.item(i).type.indexOf('audio') === 0 || /\.(mp3|wav|m4a)$/i.test(list.item(i).name)) {
-        files.push(list.item(i));
+    function addFiles(list) {
+      for (var i = 0; i != list.length; i++) {
+        if (list.item(i).type.indexOf('audio') === 0 || /\.(mp3|wav|m4a)$/i.test(list.item(i).name)) {
+          files.push(list.item(i));
+        }
       }
-    }
-    renderQueue();
-  }
-
-  function removeAt(idx) {
-    files.splice(idx, 1);
-    renderQueue();
-  }
-
-  function renderQueue() {
-    buildBtn.disabled = files.length === 0;
-    buildBtn.textContent = files.length === 0 ? 'Generate & Download .PLST' : 'Generate .PLST (' + files.length + ' Tracks)';
-    var html = '';
-    for (var i = 0; i != files.length; i++) {
-      html += '<div class="qitem"><span>' + (i + 1) + '. ' + files.at(i).name + '</span><span class="rm" onclick="removeAt(' + i + ')">✕</span></div>';
-    }
-    queueList.innerHTML = html;
-  }
-
-  function readAsDataURL(file) {
-    return new Promise(function(resolve, reject) {
-      var r = new FileReader();
-      r.onload = function() { resolve(r.result); };
-      r.onerror = reject;
-      r.readAsDataURL(file);
-    });
-  }
-
-  buildBtn.onclick = async function() {
-    buildBtn.disabled = true;
-    buildBtn.textContent = 'Packing Audio...';
-
-    var rawTitle = document.getElementById('pname').value.trim() || 'my_plst_mix';
-    var creator = document.getElementById('cname').value.trim() || 'Anonymous';
-    var safeCreator = creator.replace(/'/g, "\\'");
-    var tracksHtml = '';
-
-    for (var i = 0; i != files.length; i++) {
-      var dataUrl = await readAsDataURL(files.at(i));
-      var cleanTitle = files.at(i).name.replace(/\.[^/.]+$/, '');
-      tracksHtml += '<div class="item" data-title="' + cleanTitle.replace(/"/g, '&quot;') + '" style="background:#1c1c22;padding:14px;border-radius:12px;margin-top:10px;cursor:pointer">'
-              + '<div style="font-weight:600;margin-bottom:8px;font-size:15px">' + (i + 1) + '. ' + cleanTitle + '</div>'
-              + '<audio controls preload="metadata" style="width:100%" src="' + dataUrl + '"></audio></div>';
+      renderQueue();
     }
 
-    var openS = '<' + 'script>';
-    var closeS = '</' + 'script>';
-    var closeB = '</' + 'body></' + 'html>';
+    function removeAt(idx) {
+      files.splice(idx, 1);
+      renderQueue();
+    }
 
-    var playerCode = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-            + '<body id="bg" style="background:#0b0b0f;color:#fff;font-family:-apple-system,sans-serif;padding:24px;margin:0;min-height:100vh">'
-            + '<div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">'
-            + '<canvas id="art" width="144" height="144" style="width:72px;height:72px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.6);flex-shrink:0"></canvas>'
-            + '<div><h2 id="ptitle" style="margin:0 0 4px;font-size:22px;letter-spacing:-0.3px">' + rawTitle + ' (.plst)</h2>'
-            + '<div style="color:rgba(255,255,255,0.85);text-shadow:0 1px 4px rgba(0,0,0,0.75);font-size:13px;font-weight:500">' + creator + '\'s playlist • ' + files.length + ' Tracks • Offline Mix</div></div></div>'
-            + '<div id="masterBox" style="display:none;background:rgba(24,24,32,.85);backdrop-filter:blur(12px);padding:16px;border-radius:16px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)">'
-            + '<div id="nowTitle" style="font-weight:700;font-size:15px;margin-bottom:10px"></div>'
-            + '<audio id="master" controls playsinline style="width:100%"></audio></div>'
-            + tracksHtml
-            + openS
-            + 'var raw=document.getElementById("ptitle").textContent;'
-            + 'var h=0;for(var j=0;j!=raw.length;j++){h=(h*31+raw.charCodeAt(j))%360;}'
-            + 'var c1="hsl("+h+",82%,58%)",c2="hsl("+((h+55)%360)+",78%,46%)";'
-            + 'document.getElementById("bg").style.background="radial-gradient(circle at 15% 0%, hsla("+h+",80%,24%,0.32) 0%, #0b0b0f 55%)";'
-            + 'var cv=document.getElementById("art"),ctx=cv.getContext("2d");'
-            + 'var items=document.querySelectorAll(".item"),list=new Array();'
-            + 'for(var k=0;k!=items.length;k++){list.push({title:items.item(k).getAttribute("data-title"),src:items.item(k).querySelector("audio").src,el:items.item(k)});}'
-            + 'var box=document.getElementById("masterBox"),m=document.getElementById("master"),now=document.getElementById("nowTitle");'
-            + 'var idx=0,tick=0;box.style.display="block";now.style.color=c1;'
-            + 'function draw(){requestAnimationFrame(draw);tick+=0.12;'
-            + 'var g=ctx.createLinearGradient(0,0,144,144);g.addColorStop(0,c1);g.addColorStop(1,c2);'
-            + 'ctx.fillStyle=g;ctx.fillRect(0,0,144,144);'
-            + 'if(!m.paused){ctx.fillStyle="rgba(255,255,255,0.88)";'
-            + 'for(var b=0;b!=14;b++){var bh=14+Math.abs(Math.sin(tick+b*0.7))*68;ctx.fillRect(16+b*8.2,72-bh/2,4.5,bh);}'
-            + '}else{ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=3;'
-            + 'var rs=new Array(24,44,62);for(var r=0;r!=3;r++){ctx.beginPath();ctx.arc(72,72,rs.at(r),0,Math.PI*2);ctx.stroke();}'
-            + 'ctx.fillStyle="rgba(11,11,15,0.75)";ctx.beginPath();ctx.arc(72,72,10,0,Math.PI*2);ctx.fill();}}draw();'
-            + 'for(var i=0;i!=list.length;i++){(function(n){list.at(n).el.querySelector("audio").remove();list.at(n).el.onclick=function(){playTrack(n);};})(i);}'
-            + 'function playTrack(i){idx=i;m.src=list.at(i).src;now.textContent=(i+1)+". "+list.at(i).title;'
-            + 'for(var k=0;k!=list.length;k++){list.at(k).el.style.background=(k===i)?c2:"rgba(28,28,36,0.85)";}'
-            + 'if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:list.at(i).title,artist:\'' + safeCreator + '\'});'
-            + 'navigator.mediaSession.setActionHandler("nexttrack",function(){if(idx+1!=list.length)playTrack(idx+1);});'
-            + 'navigator.mediaSession.setActionHandler("previoustrack",function(){if(idx!=0)playTrack(idx-1);});}'
-            + 'm.play();}'
-            + 'm.onended=function(){if(idx+1!=list.length)playTrack(idx+1);};'
-            + 'm.src=list.at(0).src;now.textContent="1. "+list.at(0).title;list.at(0).el.style.background=c2;'
-            + closeS + closeB;
+    function renderQueue() {
+      buildBtn.disabled = files.length === 0;
+      buildBtn.textContent = files.length === 0 ? 'Generate & Download .PLST' : 'Generate .PLST (' + files.length + ' Tracks)';
+      var html = '';
+      for (var i = 0; i != files.length; i++) {
+        html += '<div class="qitem"><span>' + (i + 1) + '. ' + files.at(i).name + '</span><span class="rm" onclick="removeAt(' + i + ')">✕</span></div>';
+      }
+      queueList.innerHTML = html;
+    }
 
-    var blob = new Blob([playerCode], { type: 'text/html;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = rawTitle.replace(/[^a-zA-Z0-9._-]/g, '_') + '.plst.html';
-    a.click();
-    URL.revokeObjectURL(url);
+    function readAsDataURL(file) {
+      return new Promise(function(resolve, reject) {
+        var r = new FileReader();
+        r.onload = function() { resolve(r.result); };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
 
-    buildBtn.disabled = false;
-    buildBtn.textContent = 'Generate .PLST (' + files.length + ' Tracks)';
-  };
-</script>
+    buildBtn.onclick = async function() {
+      buildBtn.disabled = true;
+      buildBtn.textContent = 'Packing Audio...';
+
+      var rawTitle = document.getElementById('pname').value.trim() || 'my_plst_mix';
+      var creator = document.getElementById('cname').value.trim() || 'Anonymous';
+      var safeCreator = creator.replace(/'/g, "\\'");
+      var tracksHtml = '';
+
+      for (var i = 0; i != files.length; i++) {
+        var dataUrl = await readAsDataURL(files.at(i));
+        var cleanTitle = files.at(i).name.replace(/\.[^/.]+$/, '');
+        tracksHtml += '<div class="item" data-title="' + cleanTitle.replace(/"/g, '&quot;') + '" style="background:#1c1c22;padding:14px;border-radius:12px;margin-top:10px;cursor:pointer">'
+                + '<div style="font-weight:600;margin-bottom:8px;font-size:15px">' + (i + 1) + '. ' + cleanTitle + '</div>'
+                + '<audio controls preload="metadata" style="width:100%" src="' + dataUrl + '"></audio></div>';
+      }
+
+      var openS = '<' + 'script>';
+      var closeS = '</' + 'script>';
+      var closeB = '</' + 'body></' + 'html>';
+
+      var playerCode = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+              + '<body id="bg" style="background:#0b0b0f;color:#fff;font-family:-apple-system,sans-serif;padding:24px;margin:0;min-height:100vh">'
+              + '<div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">'
+              + '<canvas id="art" width="144" height="144" style="width:72px;height:72px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.6);flex-shrink:0"></canvas>'
+              + '<div><h2 id="ptitle" style="margin:0 0 4px;font-size:22px;letter-spacing:-0.3px">' + rawTitle + ' (.plst)</h2>'
+              + '<div style="color:rgba(255,255,255,0.85);text-shadow:0 1px 4px rgba(0,0,0,0.75);font-size:13px;font-weight:500">' + creator + '\'s playlist • ' + files.length + ' Tracks • Offline Mix</div></div></div>'
+              + '<div id="masterBox" style="display:none;background:rgba(24,24,32,.85);backdrop-filter:blur(12px);padding:16px;border-radius:16px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)">'
+              + '<div id="nowTitle" style="font-weight:700;font-size:15px;margin-bottom:10px"></div>'
+              + '<audio id="master" controls playsinline style="width:100%"></audio></div>'
+              + tracksHtml
+              + openS
+              + 'var raw=document.getElementById("ptitle").textContent;'
+              + 'var h=0;for(var j=0;j!=raw.length;j++){h=(h*31+raw.charCodeAt(j))%360;}'
+              + 'var c1="hsl("+h+",82%,58%)",c2="hsl("+((h+55)%360)+",78%,46%)";'
+              + 'document.getElementById("bg").style.background="radial-gradient(circle at 15% 0%, hsla("+h+",80%,24%,0.32) 0%, #0b0b0f 55%)";'
+              + 'var cv=document.getElementById("art"),ctx=cv.getContext("2d");'
+              + 'var items=document.querySelectorAll(".item"),list=new Array();'
+              + 'for(var k=0;k!=items.length;k++){list.push({title:items.item(k).getAttribute("data-title"),src:items.item(k).querySelector("audio").src,el:items.item(k)});}'
+              + 'var box=document.getElementById("masterBox"),m=document.getElementById("master"),now=document.getElementById("nowTitle");'
+              + 'var idx=0,tick=0;box.style.display="block";now.style.color=c1;'
+              + 'function draw(){requestAnimationFrame(draw);tick+=0.12;'
+              + 'var g=ctx.createLinearGradient(0,0,144,144);g.addColorStop(0,c1);g.addColorStop(1,c2);'
+              + 'ctx.fillStyle=g;ctx.fillRect(0,0,144,144);'
+              + 'if(!m.paused){ctx.fillStyle="rgba(255,255,255,0.88)";'
+              + 'for(var b=0;b!=14;b++){var bh=14+Math.abs(Math.sin(tick+b*0.7))*68;ctx.fillRect(16+b*8.2,72-bh/2,4.5,bh);}'
+              + '}else{ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=3;'
+              + 'var rs=new Array(24,44,62);for(var r=0;r!=3;r++){ctx.beginPath();ctx.arc(72,72,rs.at(r),0,Math.PI*2);ctx.stroke();}'
+              + 'ctx.fillStyle="rgba(11,11,15,0.75)";ctx.beginPath();ctx.arc(72,72,10,0,Math.PI*2);ctx.fill();}}draw();'
+              + 'for(var i=0;i!=list.length;i++){(function(n){list.at(n).el.querySelector("audio").remove();list.at(n).el.onclick=function(){playTrack(n);};})(i);}'
+              + 'function playTrack(i){idx=i;m.src=list.at(i).src;now.textContent=(i+1)+". "+list.at(i).title;'
+              + 'for(var k=0;k!=list.length;k++){list.at(k).el.style.background=(k===i)?c2:"rgba(28,28,36,0.85)";}'
+              + 'if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:list.at(i).title,artist:\'' + safeCreator + '\'});'
+              + 'navigator.mediaSession.setActionHandler("nexttrack",function(){if(idx+1!=list.length)playTrack(idx+1);});'
+              + 'navigator.mediaSession.setActionHandler("previoustrack",function(){if(idx!=0)playTrack(idx-1);});}'
+              + 'm.play();}'
+              + 'm.onended=function(){if(idx+1!=list.length)playTrack(idx+1);};'
+              + 'm.src=list.at(0).src;now.textContent="1. "+list.at(0).title;list.at(0).el.style.background=c2;'
+              + closeS + closeB;
+
+      var blob = new Blob([playerCode], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = rawTitle.replace(/[^a-zA-Z0-9._-]/g, '_') + '.plst.html';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      buildBtn.disabled = false;
+      buildBtn.textContent = 'Generate .PLST (' + files.length + ' Tracks)';
+    };
+  </script>
 </body>
 </html>
